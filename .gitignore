@@ -1,0 +1,17 @@
+# Geode / CMake build output
+build/
+build-*/
+*.geode
+*.dll
+*.so
+*.dylib
+
+# IDE / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Python / caches
+__pycache__/
+*.pyc
