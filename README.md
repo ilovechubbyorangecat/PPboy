@@ -1,6 +1,6 @@
 # Screenproof Layout Mode
 
-**Geode mod for Geometry Dash 2.2081** by **indogamer777**.
+**Geode mod for Geometry Dash 2.2091** by **indogamer777**.
 
 Layout Mode for local play with honest Screenproof capture-safe mode for
 OBS / screen-share. **Cheat — completions with Layout Mode active do not
@@ -45,15 +45,17 @@ full architecture, feasibility analysis, and legitimacy rules.
 
 ## Build
 
-Requirements: Geode SDK (see `mod.json` `"geode"`), CMake 3.21+, C++23
-toolchain. Easiest via the Geode CLI:
+**Targets:** Geode **6.1.0**, Geometry Dash **2.2091** (see `mod.json`).
+
+Local build (Geode CLI 4.x):
 
 ```bash
-geode sdk install
+geode sdk update 6.1.0
+geode sdk install-binaries
 geode build
 ```
 
-Or manually:
+Or manually with CMake 3.21+ and a C++23 toolchain (`GEODE_SDK` set):
 
 ```bash
 cmake -B build
@@ -63,11 +65,22 @@ cmake --build build --config RelWithDebInfo
 The `.geode` package lands in `build/`; install it via Geode's in-game mod
 loader (or `geode build` with a profile auto-installs to GD).
 
-> If your SDK is newer (e.g. Geode 6.x), bump `"geode"` in `mod.json` to
-> match `geode sdk version`. If `listenForKeybindSettingPresses` is not
-> found in your SDK, delete the `$on_game(Loaded)` block in `src/main.cpp`
-> and the `screenproof.toggle-layout` setting in `mod.json` — the mod works
-> fine without the hotkey.
+### Continuous integration (GitHub Actions)
+
+[`.github/workflows/main.yml`](.github/workflows/main.yml) builds the mod for
+**Windows, macOS (arm64 + x86_64), iOS, Android32 and Android64** on every
+push, pull request, or manual dispatch, then merges the per-platform builds
+into one universal `.geode`.
+
+- Every build job runs on `ubuntu-latest` using
+  [`geode-sdk/build-geode-mod-docker@v1`](https://github.com/geode-sdk/build-geode-mod-docker),
+  so no macOS/Windows runners are consumed and no local GD install is needed.
+- `sdk: given` makes CI read the version straight from `mod.json`
+  (`"geode": "6.1.0"`), so bumping the manifest is all it takes to retarget.
+- The `macm1` / `macintel` targets are built separately and lipo'd together by
+  the merge job — the reason `CMakeLists.txt` deliberately does **not** pin
+  `CMAKE_OSX_ARCHITECTURES`.
+- Finished packages are uploaded as a **Build Output** workflow artifact.
 
 ## Project layout
 

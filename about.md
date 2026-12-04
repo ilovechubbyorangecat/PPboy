@@ -2,6 +2,8 @@
 
 Layout Mode for local play with honest Screenproof capture-safe mode for OBS / screen-share.
 
+**Requires Geode 6.1.0+ on Geometry Dash 2.2091.**
+
 **Author:** indogamer777
 
 ## What you get
@@ -27,5 +29,10 @@ A single Geometry Dash window (`HWND`) / single `PlayLayer` pass **cannot** show
 - Local layout practice: Layout Mode ON, Capture-safe OFF.
 - Recording/streaming a normal run: Capture-safe ON (or Layout Mode OFF), restart the level, check the toast.
 - Quick switch: `F9` to flip Layout Mode, then restart the level.
+
+## Changelog
+
+See `changelog.md`. 1.0.1 adds Geometry Dash 2.2091 / Geode 6.1.0 support and
+GitHub Actions builds for Windows, macOS, iOS and Android.
 
 Baseline Layout Mode logic thanks toby for permission ([GDH](https://github.com/TobyAdd/GDH/blob/main/src/layoutMode.cpp)).

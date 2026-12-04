@@ -13,7 +13,8 @@ $on_mod(Loaded) {
     // Open/close the experimental clean-feed window to match the setting.
     screenproof::refreshCleanFeedWindow();
 
-    // Geode v5 requires the explicit <bool> (no type inference).
+    // Geode requires the explicit value type here (the setting type is
+    // deduced from it via SettingTypeForValueType<T>).
     listenForSettingChanges<bool>("screenproof.clean-feed-window", [](bool) {
         screenproof::refreshCleanFeedWindow();
     });
@@ -37,7 +38,9 @@ $on_game(Loaded) {
         if (!mod) return;
         bool current = mod->getSettingValue<bool>("level.layoutmode");
         bool next = !current;
-        mod->setSettingValue<bool>("level.layoutmode", next);
+        // Geode's setSettingValue is `template <class T>` with the setting
+        // type deduced from the value type, so only <bool> may be given.
+        mod->setSettingValue("level.layoutmode", next);
         Notification::create(
             next ? "Layout Mode ON (restart level for full effect)"
                  : "Layout Mode OFF (restart level for full effect)",
