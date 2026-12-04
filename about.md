@@ -2,7 +2,7 @@
 
 Layout Mode for local play with honest Screenproof capture-safe mode for OBS / screen-share.
 
-**Requires Geode 6.1.0+ on Geometry Dash 2.2091.**
+**Requires Geode 6.0.0+ on Geometry Dash 2.2091.**
 
 **Author:** indogamer777
 

@@ -45,12 +45,12 @@ full architecture, feasibility analysis, and legitimacy rules.
 
 ## Build
 
-**Targets:** Geode **6.1.0**, Geometry Dash **2.2091** (see `mod.json`).
+**Targets:** Geode **6.0.0+**, Geometry Dash **2.2091** (see `mod.json`).
 
 Local build (Geode CLI 4.x):
 
 ```bash
-geode sdk update 6.1.0
+geode sdk update 6.1.0   # or 6.0.0
 geode sdk install-binaries
 geode build
 ```
@@ -76,7 +76,7 @@ into one universal `.geode`.
   [`geode-sdk/build-geode-mod-docker@v1`](https://github.com/geode-sdk/build-geode-mod-docker),
   so no macOS/Windows runners are consumed and no local GD install is needed.
 - `sdk: given` makes CI read the version straight from `mod.json`
-  (`"geode": "6.1.0"`), so bumping the manifest is all it takes to retarget.
+  (`"geode": "6.0.0"`), so bumping the manifest is all it takes to retarget.
 - The `macm1` / `macintel` targets are built separately and lipo'd together by
   the merge job — the reason `CMakeLists.txt` deliberately does **not** pin
   `CMAKE_OSX_ARCHITECTURES`.

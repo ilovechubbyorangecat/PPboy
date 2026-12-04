@@ -1,5 +1,5 @@
 {
-	"geode": "6.1.0",
+	"geode": "6.0.0",
 	"gd": {
 		"win": "2.2091",
 		"android": "2.2091",
@@ -8,7 +8,7 @@
 	},
 	"id": "indogamer777.screenproof-layout-mode",
 	"name": "Screenproof Layout Mode",
-	"version": "1.0.1",
+	"version": "1.0.2",
 	"developer": "indogamer777",
 	"description": "Layout Mode for local play with honest Screenproof capture-safe mode for OBS/screen-share. Cheat — see docs.",
 	"settings": {

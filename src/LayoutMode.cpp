@@ -44,11 +44,66 @@ namespace screenproof::layout {
     // static_cast to the modify type -- track the state separately instead.
     static bool g_layoutAppliedAtLevelLoad = false;
 
+    // One-shot log guards: prove the hooks are actually reached on this build.
+    static bool g_loggedAddObject = false;
+    static bool g_loggedUpdateColor = false;
+
     static void noteLevelLoad() {
         g_layoutAppliedAtLevelLoad = screenproof::isLayoutActive();
+        // Reset the one-shot confirmations for this level load.
+        g_loggedAddObject = false;
+        g_loggedUpdateColor = false;
     }
 
     static std::unordered_set<int> s_objectFilter = { 16, 17, 221, 743, 744, 899, 900, 915, 1006, 32, 33, 899, 900, 29, 30, 104, 105, 717, 718, 1007, 1520, 2903, 3029, 3030, 3031, 2999, 3606, 3612, 3009, 3010, 3014, 3015, 3021, 3020, 1818, 1819, 32, 33, 1612, 1613, 3608};
+
+    // ------------------------------------------------------------------
+    // Colour override, shared by both updateColor hooks.
+    //
+    // IMPORTANT: PlayLayer OVERRIDES GJBaseGameLayer::updateColor and has its
+    // own address in the 2.2091 bindings (win 0x510a20) separate from the base
+    // (win 0x32b610). A call made through a PlayLayer* therefore dispatches to
+    // PlayLayer::updateColor and never reaches a GJBaseGameLayer-only hook.
+    // Both hooks below call this, so BG/G1/G2/Line/MG1/MG2 override in normal
+    // gameplay regardless of which implementation runs.
+    // ------------------------------------------------------------------
+    static void applyLayoutColorOverride(int colorID, cocos2d::ccColor3B& color) {
+        auto* mod = Mod::get();
+        if (!mod) return;
+        switch (colorID) {
+            case 1000: { // BG
+                if (!mod->getSettingValue<bool>("level.layoutmode.override-bg")) break;
+                color = mod->getSettingValue<cocos2d::ccColor3B>("level.layoutmode.background");
+                break;
+            }
+            case 1001: { // G1
+                if (!mod->getSettingValue<bool>("level.layoutmode.override-ground1")) break;
+                color = mod->getSettingValue<cocos2d::ccColor3B>("level.layoutmode.ground1");
+                break;
+            }
+            case 1002: { // Line
+                if (!mod->getSettingValue<bool>("level.layoutmode.override-line")) break;
+                color = mod->getSettingValue<cocos2d::ccColor3B>("level.layoutmode.line");
+                break;
+            }
+            case 1009: { // G2
+                if (!mod->getSettingValue<bool>("level.layoutmode.override-ground2")) break;
+                color = mod->getSettingValue<cocos2d::ccColor3B>("level.layoutmode.ground2");
+                break;
+            }
+            case 1013: { // MG1
+                if (!mod->getSettingValue<bool>("level.layoutmode.override-mg1")) break;
+                color = mod->getSettingValue<cocos2d::ccColor3B>("level.layoutmode.middleground1");
+                break;
+            }
+            case 1014: { // MG2
+                if (!mod->getSettingValue<bool>("level.layoutmode.override-mg2")) break;
+                color = mod->getSettingValue<cocos2d::ccColor3B>("level.layoutmode.middleground2");
+                break;
+            }
+            default: break;
+        }
+    }
 
     class $modify(LayoutModePLHook, PlayLayer) {
         struct Fields {
@@ -61,21 +116,33 @@ namespace screenproof::layout {
             // effective state: true iff layout was active at level load.
             noteLevelLoad();
             m_fields->m_hasLayoutMode = g_layoutAppliedAtLevelLoad;
+            log::info("Screenproof: processCreateObjectsFromSetup fired, layout {}",
+                      g_layoutAppliedAtLevelLoad ? "ACTIVE" : "INACTIVE");
             PlayLayer::processCreateObjectsFromSetup();
 
             // Screenproof indicator (additive only; does not alter layout
-            // logic). Toast so the streamer knows what OBS is capturing.
+            // logic). Toast so the streamer knows what OBS is capturing, and so
+            // a misconfiguration is obvious without digging through logs.
             auto* mod = Mod::get();
             if (mod && mod->getSettingValue<bool>("screenproof.show-indicator")) {
+                bool layoutOn = mod->getSettingValue<bool>("level.layoutmode");
                 if (screenproof::isLayoutActive()) {
                     Notification::create(
-                        "Layout Mode active (cheat) - OBS sees the same",
+                        "Layout Mode ACTIVE (cheat) - OBS sees the same",
                         NotificationIcon::Warning, 5.0f
                     )->show();
-                } else if (screenproof::isScreenproofEnabled() && screenproof::isCaptureSafe()) {
+                } else if (layoutOn && screenproof::isCaptureSafe()
+                           && screenproof::isScreenproofEnabled()) {
                     Notification::create(
-                        "Screenproof: capture-safe (normal level)",
+                        "Capture-safe ON: normal level for you and OBS",
                         NotificationIcon::Info, 5.0f
+                    )->show();
+                } else if (!layoutOn) {
+                    // Explicit, because "nothing happened" is usually this.
+                    Notification::create(
+                        "Layout Mode is OFF - enable it in mod settings, then "
+                        "reload the level",
+                        NotificationIcon::Info, 6.0f
                     )->show();
                 }
             }
@@ -92,6 +159,10 @@ namespace screenproof::layout {
                 return;
             }
 
+            if (!g_loggedAddObject) {
+                g_loggedAddObject = true;
+                log::info("Screenproof: addObject hook is filtering objects (layout active)");
+            }
             obj->m_hasNoGlow = true;
             obj->m_activeMainColorID = -1;
             obj->m_activeDetailColorID = -1;
@@ -132,53 +203,43 @@ namespace screenproof::layout {
             int unk2
         ) override {
             if (!m_isEditor && screenproof::isLayoutActive()) {
-                switch (colorID) {
-                    case 1000: { // BG
-                        if (!Mod::get()->getSettingValue<bool>("level.layoutmode.override-bg")) break;
-                        color = Mod::get()->getSettingValue<cocos2d::ccColor3B>("level.layoutmode.background");
-                        break;
-                    }
-                    case 1001: { // G1
-                        if (!Mod::get()->getSettingValue<bool>("level.layoutmode.override-ground1")) break;
-                        color = Mod::get()->getSettingValue<cocos2d::ccColor3B>("level.layoutmode.ground1");
-                        break;
-                    }
-                    case 1002: { // Line
-                        if (!Mod::get()->getSettingValue<bool>("level.layoutmode.override-line")) break;
-                        color = Mod::get()->getSettingValue<cocos2d::ccColor3B>("level.layoutmode.line");
-                        break;
-                    }
-                    case 1009: { // G2
-                        if (!Mod::get()->getSettingValue<bool>("level.layoutmode.override-ground2")) break;
-                        color = Mod::get()->getSettingValue<cocos2d::ccColor3B>("level.layoutmode.ground2");
-                        break;
-                    }
-                    case 1013: { // MG1
-                        if (!Mod::get()->getSettingValue<bool>("level.layoutmode.override-mg1")) break;
-                        color = Mod::get()->getSettingValue<cocos2d::ccColor3B>("level.layoutmode.middleground1");
-                        break;
-                    }
-                    case 1014: { // MG2
-                        if (!Mod::get()->getSettingValue<bool>("level.layoutmode.override-mg2")) break;
-                        color = Mod::get()->getSettingValue<cocos2d::ccColor3B>("level.layoutmode.middleground2");
-                        break;
-                    }
-                    default: break;
+                if (!g_loggedUpdateColor) {
+                    g_loggedUpdateColor = true;
+                    log::info("Screenproof: GJBaseGameLayer::updateColor hook reached");
                 }
+                applyLayoutColorOverride(colorID, color);
             }
-
             GJBaseGameLayer::updateColor(
-                color,
-                fadeTime,
-                colorID,
-                blending,
-                opacity,
-                copyHSV,
-                colorIDToCopy,
-                copyOpacity,
-                callerObject,
-                unk1,
-                unk2
+                color, fadeTime, colorID, blending, opacity, copyHSV,
+                colorIDToCopy, copyOpacity, callerObject, unk1, unk2
+            );
+        }
+    };
+
+    class $modify(LayoutModePLColorHook, PlayLayer) {
+        void updateColor(
+            cocos2d::ccColor3B& color,
+            float fadeTime,
+            int colorID,
+            bool blending,
+            float opacity,
+            cocos2d::ccHSVValue& copyHSV,
+            int colorIDToCopy,
+            bool copyOpacity,
+            EffectGameObject* callerObject,
+            int unk1,
+            int unk2
+        ) override {
+            if (!m_isEditor && screenproof::isLayoutActive()) {
+                if (!g_loggedUpdateColor) {
+                    g_loggedUpdateColor = true;
+                    log::info("Screenproof: PlayLayer::updateColor hook reached");
+                }
+                applyLayoutColorOverride(colorID, color);
+            }
+            PlayLayer::updateColor(
+                color, fadeTime, colorID, blending, opacity, copyHSV,
+                colorIDToCopy, copyOpacity, callerObject, unk1, unk2
             );
         }
     };
