@@ -1,1 +1,56 @@
+name: Build Geode Mod
 
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - "**"
+  pull_request:
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        config:
+        - target: win
+        - target: macm1
+        - target: macintel
+        - target: ios
+        - target: android32
+        - target: android64
+
+    name: Build ${{ matrix.config.target }}
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Build the mod
+        uses: geode-sdk/build-geode-mod-docker@v1
+        with:
+          target: ${{ matrix.config.target }}
+          upload: true
+          # mod.json pins "geode": "6.1.0" and gd 2.2091; sdk: given reads it.
+          sdk: given
+
+  merge:
+    name: Merge
+    runs-on: ubuntu-latest
+    needs: ['build']
+
+    steps:
+      - uses: geode-sdk/build-geode-mod-docker/merge@v1
+        id: merge
+        with:
+          upload: true
+
+      - name: Summary
+        run: |
+          {
+            echo "### Screenproof Layout Mode - build artifacts"
+            echo ""
+            echo "Combined \`.geode\` file from all platforms:"
+            echo ""
+            find "${{ steps.merge.outputs.build-output }}" -name '*.geode' -printf '- `%f`%s\n' 2>/dev/null || true
+          } >> "$GITHUB_STEP_SUMMARY"

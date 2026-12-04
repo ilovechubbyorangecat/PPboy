@@ -1,14 +1,14 @@
 {
-	"geode": "5.0.0",
+	"geode": "6.0.0",
 	"gd": {
-		"win": "2.2081",
-		"android": "2.2081",
-		"mac": "2.2081",
-		"ios": "2.2081"
+		"win": "2.2091",
+		"android": "2.2091",
+		"mac": "2.2091",
+		"ios": "2.2091"
 	},
 	"id": "indogamer777.screenproof-layout-mode",
 	"name": "Screenproof Layout Mode",
-	"version": "1.0.0",
+	"version": "1.0.2",
 	"developer": "indogamer777",
 	"description": "Layout Mode for local play with honest Screenproof capture-safe mode for OBS/screen-share. Cheat — see docs.",
 	"settings": {
