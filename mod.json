@@ -1,0 +1,149 @@
+{
+	"geode": "5.0.0",
+	"gd": {
+		"win": "2.2081",
+		"android": "2.2081",
+		"mac": "2.2081",
+		"ios": "2.2081"
+	},
+	"id": "indogamer777.screenproof-layout-mode",
+	"name": "Screenproof Layout Mode",
+	"version": "1.0.0",
+	"developer": "indogamer777",
+	"description": "Layout Mode for local play with honest Screenproof capture-safe mode for OBS/screen-share. Cheat — see docs.",
+	"settings": {
+		"layout-title": {
+			"type": "title",
+			"name": "Layout Mode",
+			"description": "Baseline Layout Mode logic preserved verbatim from the Eclipse/GDH reference (s_decoIDs, s_objectFilter, PlayLayer/GameObject/GJBaseGameLayer hooks, BG/G1/G2/Line/MG1/MG2 overrides). Cheat: completions with Layout Mode active do not count as normal."
+		},
+		"level.layoutmode": {
+			"type": "bool",
+			"name": "Layout Mode",
+			"description": "Show the level in Layout Mode (hides decoration, overrides colors). Takes full effect on next level load. Cheat — see docs/SCREENPROOF.md.",
+			"default": false
+		},
+		"level.layoutmode.override-bg": {
+			"type": "bool",
+			"name": "Override Background (BG, 1000)",
+			"description": "Override the background color channel (1000) with the Background color below.",
+			"default": true,
+			"enable-if": "level.layoutmode"
+		},
+		"level.layoutmode.background": {
+			"type": "rgb",
+			"name": "Background color",
+			"description": "Background (1000) override color. Reference default: {40, 125, 255} (#287DFF).",
+			"default": "#287DFF",
+			"enable-if": "level.layoutmode.override-bg"
+		},
+		"level.layoutmode.override-ground1": {
+			"type": "bool",
+			"name": "Override Ground 1 (G1, 1001)",
+			"description": "Override ground 1 (1001) with the Ground 1 color below.",
+			"default": true,
+			"enable-if": "level.layoutmode"
+		},
+		"level.layoutmode.ground1": {
+			"type": "rgb",
+			"name": "Ground 1 color",
+			"description": "Ground 1 (1001) override color. Reference default: {0, 102, 255} (#0066FF).",
+			"default": "#0066FF",
+			"enable-if": "level.layoutmode.override-ground1"
+		},
+		"level.layoutmode.override-ground2": {
+			"type": "bool",
+			"name": "Override Ground 2 (G2, 1009)",
+			"description": "Override ground 2 (1009) with the Ground 2 color below.",
+			"default": true,
+			"enable-if": "level.layoutmode"
+		},
+		"level.layoutmode.ground2": {
+			"type": "rgb",
+			"name": "Ground 2 color",
+			"description": "Ground 2 (1009) override color. Reference default: {0, 102, 255} (#0066FF).",
+			"default": "#0066FF",
+			"enable-if": "level.layoutmode.override-ground2"
+		},
+		"level.layoutmode.override-line": {
+			"type": "bool",
+			"name": "Override Line (1002)",
+			"description": "Override the line (1002) with the Line color below.",
+			"default": true,
+			"enable-if": "level.layoutmode"
+		},
+		"level.layoutmode.line": {
+			"type": "rgb",
+			"name": "Line color",
+			"description": "Line (1002) override color. Reference default: {255, 255, 255} (#FFFFFF).",
+			"default": "#FFFFFF",
+			"enable-if": "level.layoutmode.override-line"
+		},
+		"level.layoutmode.override-mg1": {
+			"type": "bool",
+			"name": "Override Middleground 1 (MG1, 1013)",
+			"description": "Override middleground 1 (1013) with the Middleground 1 color below.",
+			"default": true,
+			"enable-if": "level.layoutmode"
+		},
+		"level.layoutmode.middleground1": {
+			"type": "rgb",
+			"name": "Middleground 1 color",
+			"description": "Middleground 1 (1013) override color. Reference default: {40, 125, 255} (#287DFF).",
+			"default": "#287DFF",
+			"enable-if": "level.layoutmode.override-mg1"
+		},
+		"level.layoutmode.override-mg2": {
+			"type": "bool",
+			"name": "Override Middleground 2 (MG2, 1014)",
+			"description": "Override middleground 2 (1014) with the Middleground 2 color below.",
+			"default": true,
+			"enable-if": "level.layoutmode"
+		},
+		"level.layoutmode.middleground2": {
+			"type": "rgb",
+			"name": "Middleground 2 color",
+			"description": "Middleground 2 (1014) override color. Reference default: {40, 125, 255} (#287DFF).",
+			"default": "#287DFF",
+			"enable-if": "level.layoutmode.override-mg2"
+		},
+		"screenproof-title": {
+			"type": "title",
+			"name": "Screenproof",
+			"description": "Screenproof cannot show two different world states through one HWND / one PlayLayer pass. Capture-safe is the only guaranteed screenproof mode (normal level everywhere). See docs/SCREENPROOF.md."
+		},
+		"screenproof.enabled": {
+			"type": "bool",
+			"name": "Screenproof enabled",
+			"description": "Master switch for Screenproof gating. When on, Capture-safe below actually disables Layout Mode. When off, Layout Mode behaves as a plain layout mod (OBS sees layout).",
+			"default": true
+		},
+		"screenproof.capture-safe": {
+			"type": "bool",
+			"name": "Capture-safe (disable layout everywhere)",
+			"description": "When on (and Screenproof enabled), Layout Mode hooks are bypassed entirely so OBS/screen-share sees the normal, unmodified level. The player also sees the normal level — this is the only guaranteed screenproof mode in a single render pass. Takes full effect on next level load.",
+			"default": false,
+			"enable-if": "screenproof.enabled"
+		},
+		"screenproof.show-indicator": {
+			"type": "bool",
+			"name": "Show in-level indicator",
+			"description": "Show a toast on level load indicating Layout Mode (cheat) vs capture-safe (normal) state, so you always know what OBS is capturing.",
+			"default": true
+		},
+		"screenproof.clean-feed-window": {
+			"type": "bool",
+			"name": "Clean-feed window (experimental, Windows only)",
+			"description": "Open a second HWND titled 'Screenproof Clean Feed' as an OBS Window Capture target. Experimental placeholder: it does NOT render a live normal level without a dual-pass renderer. See docs/SCREENPROOF.md. For guaranteed clean capture use Capture-safe.",
+			"default": false,
+			"platforms": ["win"]
+		},
+		"screenproof.toggle-layout": {
+			"type": "keybind",
+			"name": "Toggle Layout Mode (quick)",
+			"description": "Quickly toggle Layout Mode on/off. Takes full effect on next level load (already-hidden objects stay hidden until restart). Useful to switch between local layout play and capture-safe recording.",
+			"default": "F9",
+			"category": "gameplay"
+		}
+	}
+}
